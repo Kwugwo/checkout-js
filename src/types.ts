@@ -1,7 +1,10 @@
 export interface KwugwoInitOptions {
-    /** Merchant public key. Must start with "pk.". */
-    publicKey: string;
-    /** Override the hosted-checkout origin. Defaults to https://checkout.kwugwo.com */
+    /**
+     * @deprecated No longer required and ignored; it is not sent to the
+     * hosted checkout. Remove it from your `init()` call.
+     */
+    publicKey?: string;
+    /** Override the hosted-checkout origin. Defaults to https://checkout.kwugwo.africa */
     baseUrl?: string;
 }
 

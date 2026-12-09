@@ -22,19 +22,17 @@ const CLOSE_DELAY_SECONDS = 5;
 const DELAYED_CLOSE_ERROR_CODES = new Set(['ugwo_processed', 'ugwo_cancelled']);
 
 export class KwugwoCheckoutInstance {
-    private readonly publicKey: string;
     private readonly baseUrl: string;
     private overlay: OverlayHandle | null = null;
     private messageListener: ((e: MessageEvent) => void) | null = null;
 
-    constructor(opts: KwugwoInitOptions) {
+    constructor(opts: KwugwoInitOptions = {}) {
         if (!opts || typeof opts !== 'object') {
-            throw new Error('[Kwugwo] init() requires an options object.');
+            throw new Error('[Kwugwo] init() options must be an object.');
         }
-        if (!opts.publicKey || typeof opts.publicKey !== 'string' || !opts.publicKey.startsWith('pk.')) {
-            throw new Error('[Kwugwo] init({ publicKey }) must be a string starting with "pk.".');
+        if (opts.publicKey !== undefined && typeof console !== 'undefined') {
+            console.warn('[Kwugwo] init({ publicKey }) is deprecated and ignored. It is no longer required and can be removed.');
         }
-        this.publicKey = opts.publicKey;
         this.baseUrl = (opts.baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, '');
     }
 
@@ -64,7 +62,6 @@ export class KwugwoCheckoutInstance {
 
         const expectedOrigin = new URL(this.baseUrl).origin;
         const url = new URL(`${this.baseUrl}/${encodeURIComponent(options.ugwoUid)}`);
-        url.searchParams.set('pk', this.publicKey);
         url.searchParams.set('embed', '1');
         url.searchParams.set('embed_origin', merchantOrigin);
 
@@ -214,7 +211,7 @@ export class KwugwoCheckoutInstance {
 }
 
 export const KwugwoCheckout = {
-    init(opts: KwugwoInitOptions): KwugwoCheckoutInstance {
+    init(opts?: KwugwoInitOptions): KwugwoCheckoutInstance {
         return new KwugwoCheckoutInstance(opts);
     },
     MESSAGE_SOURCE
