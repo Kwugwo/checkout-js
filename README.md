@@ -23,9 +23,7 @@ Or via script tag:
 ```js
 import { KwugwoCheckout } from '@kwugwo/checkout-js';
 
-const checkout = KwugwoCheckout.init({
-    publicKey: 'pk.live.YOUR_PUBLIC_KEY'
-});
+const checkout = KwugwoCheckout.init();
 
 document.getElementById('pay').addEventListener('click', async () => {
     // 1. Your backend creates the ugwo and returns its uid
@@ -49,7 +47,7 @@ document.getElementById('pay').addEventListener('click', async () => {
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@kwugwo/checkout"></script>
 <script>
-    var checkout = KwugwoCheckout.init({ publicKey: 'pk.live.YOUR_PUBLIC_KEY' });
+    var checkout = KwugwoCheckout.init();
 
     document.getElementById('pay').onclick = function () {
         checkout.open({
@@ -62,12 +60,12 @@ document.getElementById('pay').addEventListener('click', async () => {
 
 ## API
 
-### `KwugwoCheckout.init(options)`
+### `KwugwoCheckout.init(options?)`
 
 | Option       | Type     | Required | Default                          | Description                                                |
 |--------------|----------|----------|----------------------------------|------------------------------------------------------------|
-| `publicKey`  | `string` | yes      | —                                | Merchant public key. Must start with `pk.`.                |
-| `baseUrl`    | `string` | no       | `https://checkout.kwugwo.com`    | Override the hosted-checkout origin (useful for staging).  |
+| `baseUrl`    | `string` | no       | `https://checkout.kwugwo.africa` | Override the hosted-checkout origin (useful for staging).  |
+| `publicKey`  | `string` | no       | —                                | **Deprecated.** No longer required and ignored. Passing it logs a console warning; remove it from your `init()` call. |
 
 Returns a `KwugwoCheckoutInstance`.
 
@@ -93,7 +91,7 @@ Programmatically dismiss the overlay (fires `onClose`).
 
 ## How it works
 
-The SDK injects a fixed-position overlay with an iframe pointed at `${baseUrl}/${ugwoUid}?pk=${publicKey}&embed=1&embed_origin=${merchantOrigin}`. The hosted checkout runs entirely on Kwugwo's origin — card and bank-transfer data never touch the merchant's page. Outcomes flow back via `postMessage` events tagged `{ source: 'kwugwo', type, payload }`. All messages are validated against the configured `baseUrl` origin.
+The SDK injects a fixed-position overlay with an iframe pointed at `${baseUrl}/${ugwoUid}?embed=1&embed_origin=${merchantOrigin}`. The hosted checkout runs entirely on Kwugwo's origin — card and bank-transfer data never touch the merchant's page. Outcomes flow back via `postMessage` events tagged `{ source: 'kwugwo', type, payload }`. All messages are validated against the configured `baseUrl` origin.
 
 The overlay handles:
 
